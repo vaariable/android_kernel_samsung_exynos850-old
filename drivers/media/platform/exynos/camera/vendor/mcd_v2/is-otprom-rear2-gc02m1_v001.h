@@ -15,7 +15,9 @@
 #define GC02M1_OTP_START_ADDR                        0x0078
 #define GC02M1_OTP_USED_CAL_SIZE                     ((0x00FF - 0x0078 + 0x1) / 8)
 
+#ifndef IS_REAR2_MAX_CAL_SIZE
 #define IS_REAR2_MAX_CAL_SIZE                        (GC02M1_OTP_USED_CAL_SIZE)
+#endif
 #define REAR2_HEADER_CHECKSUM_LEN                    ((0x00DF - 0x0078 + 0x1) / 8)
 
 const struct is_vender_rom_addr rear2_gc02m1_otp_cal_addr = {

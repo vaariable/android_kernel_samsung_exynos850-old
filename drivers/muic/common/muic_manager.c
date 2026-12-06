@@ -982,12 +982,15 @@ static int muic_manager_get_property(struct power_supply *psy,
 		enum power_supply_property psp,
 		union power_supply_propval *val)
 {
+#if IS_ENABLED(CONFIG_MFD_S2MU106)
 	struct muic_interface_t *muic_if = power_supply_get_drvdata(psy);
 	enum power_supply_lsi_property lsi_prop = (enum power_supply_lsi_property)psp;
+#endif
 
 	switch ((int)psp) {
 	case POWER_SUPPLY_PROP_ONLINE:
 		break;
+#if IS_ENABLED(CONFIG_MFD_S2MU106)
 	case POWER_SUPPLY_LSI_PROP_MIN ... POWER_SUPPLY_LSI_PROP_MAX:
 		switch (lsi_prop) {
 		case POWER_SUPPLY_LSI_PROP_PM_VCHGIN:
@@ -997,6 +1000,7 @@ static int muic_manager_get_property(struct power_supply *psy,
 			return -EINVAL;
 		}
 		break;
+#endif
 	default:
 		return -EINVAL;
 	}
@@ -1008,13 +1012,16 @@ static int muic_manager_set_property(struct power_supply *psy,
 		enum power_supply_property psp,
 		const union power_supply_propval *val)
 {
+#if IS_ENABLED(CONFIG_MFD_S2MU106)
 	struct muic_interface_t *muic_if = power_supply_get_drvdata(psy);
 	int ret;
 	enum power_supply_lsi_property lsi_prop = (enum power_supply_lsi_property)psp;
+#endif
 
 	switch ((int)psp) {
 	case POWER_SUPPLY_PROP_ONLINE:
 		break;
+#if IS_ENABLED(CONFIG_MFD_S2MU106)
 	case POWER_SUPPLY_LSI_PROP_MIN ... POWER_SUPPLY_LSI_PROP_MAX:
 		switch (lsi_prop) {
 		case POWER_SUPPLY_LSI_PROP_WATER_STATUS:
@@ -1043,6 +1050,7 @@ static int muic_manager_set_property(struct power_supply *psy,
 			ret = -EINVAL;
 		}
 		break;
+#endif
 	default:
 		return -EINVAL;
 	}
