@@ -33,12 +33,12 @@
 		SET_MUIC_NOTIFIER_BLOCK(nb, NULL, -1)
 
 static struct muic_notifier_struct muic_notifier;
-#if IS_ENABLED(CONFIG_PDIC_SLSI_NON_MCU)
+#if IS_ENABLED(CONFIG_PDIC_NOTIFIER)
 static struct muic_notifier_struct muic_pdic_notifier;
 #endif
 
 static int muic_uses_new_noti;
-#if IS_ENABLED(CONFIG_PDIC_SLSI_NON_MCU)
+#if IS_ENABLED(CONFIG_PDIC_NOTIFIER)
 static int muic_pdic_uses_new_noti;
 #endif
 
@@ -268,7 +268,7 @@ int muic_pdic_notifier_unregister(struct notifier_block *nb)
 }
 EXPORT_SYMBOL(muic_pdic_notifier_unregister);
 
-static int muic_pdic_notifier_notify(void)
+static int __maybe_unused muic_pdic_notifier_notify(void)
 {
 	int ret = 0;
 #if IS_ENABLED(CONFIG_MUIC_MANAGER) && IS_ENABLED(CONFIG_PDIC_NOTIFIER)
