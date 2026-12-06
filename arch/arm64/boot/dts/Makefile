@@ -26,3 +26,7 @@ always    := $(DTB_LIST)
 dtbs: $(addprefix $(obj)/, $(DTB_LIST))
 
 clean-files := *.dtb*
+
+dtbo-$(CONFIG_M12_MODEL_OVERLAY) += \
+	samsung/m12/exynos850-m12_w00_r00.dtbo \
+	samsung/m12/exynos850-m12_w00_r01.dtbo

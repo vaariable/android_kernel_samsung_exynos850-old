@@ -401,3 +401,7 @@ config SOC_EXYNOS3830_ANDROID_VERSION_T
 endmenu
 
 endmenu
+
+config M12_MODEL_OVERLAY
+	bool "Samsung Galaxy M12 DTBO overlay"
+	depends on SOC_EXYNOS3830
