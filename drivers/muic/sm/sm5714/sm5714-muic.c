@@ -55,6 +55,10 @@
 #endif /* CONFIG_VBUS_NOTIFIER */
 
 #include <linux/muic/common/muic.h>
+#ifndef OPMODE_PDIC
+#define OPMODE_MUIC 0
+#define OPMODE_PDIC 1
+#endif
 #include <linux/mfd/sm/sm5714/sm5714.h>
 #include <linux/mfd/sm/sm5714/sm5714-private.h>
 #include <linux/muic/sm/sm5714/sm5714-muic.h>
@@ -2079,6 +2083,7 @@ static int sm5714_init_rev_info(struct sm5714_muic_data *muic_data)
 	return ret;
 }
 
+#undef REQUEST_IRQ
 #define REQUEST_IRQ(_irq, _dev_id, _name)				\
 do {									\
 	ret = request_threaded_irq(_irq, NULL, sm5714_muic_irq_thread,	\
@@ -2168,6 +2173,7 @@ static int sm5714_muic_irq_init(struct sm5714_muic_data *muic_data)
 	return ret;
 }
 
+#undef FREE_IRQ
 #define FREE_IRQ(_irq, _dev_id, _name)					\
 do {									\
 	if (_irq) {							\
@@ -2348,10 +2354,10 @@ static int sm5714_muic_probe(struct platform_device *pdev)
 #endif
 
 #if IS_MODULE(CONFIG_MUIC_NOTIFIER)
-		ret = muic_data->pdata->init_gpio_cb(get_switch_sel());
+		ret = muic_data->pdata->init_gpio_cb(muic_data->pdata, get_switch_sel());
 #else
 	if (muic_data->pdata->init_gpio_cb)
-		ret = muic_data->pdata->init_gpio_cb();
+		ret = muic_data->pdata->init_gpio_cb(muic_data->pdata, 0);
 #endif
 	if (ret) {
 		pr_err("[%s:%s] failed to init gpio(%d)\n",

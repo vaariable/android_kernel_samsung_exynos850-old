@@ -327,6 +327,8 @@ struct muic_platform_data {
 
 	/* muic GPIO control function */
 	int (*init_gpio_cb) (void *, int switch_sel);
+	int opmode;
+	int (*muic_afc_set_voltage_cb)(int);
 	int (*set_gpio_usb_sel) (int usb_path);
 	int (*set_gpio_uart_sel) (int uart_path);
 	int (*set_safeout) (int safeout_path);
