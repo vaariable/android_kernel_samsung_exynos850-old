@@ -2284,7 +2284,11 @@ static int sm5714_muic_probe(struct platform_device *pdev)
 
 	/* save platfom data for gpio control functions */
 	static_data = muic_data;
-	muic_data->pdata = &muic_pdata;
+	muic_data->pdata = muic_core_init(muic_data);
+	if (!muic_data->pdata) {
+		ret = -ENOMEM;
+		goto err_kfree1;
+	}
 	muic_data->muic_data = muic_data;
 
 #if IS_ENABLED(CONFIG_IF_CB_MANAGER)
@@ -2366,14 +2370,14 @@ static int sm5714_muic_probe(struct platform_device *pdev)
 	}
 
 	/* create sysfs group */
-	if (switch_device) {
-		ret = sysfs_create_group(&switch_device->kobj, &sm5714_muic_group);
+	if (muic_data->pdata->switch_device) {
+		ret = sysfs_create_group(&muic_data->pdata->switch_device->kobj, &sm5714_muic_group);
 		if (ret) {
 			pr_err("[%s:%s] failed to create sysfs\n",
 					MUIC_DEV_NAME, __func__);
 			goto fail;
 		}
-		dev_set_drvdata(switch_device, muic_data);
+		dev_set_drvdata(muic_data->pdata->switch_device, muic_data);
 	}
 
 	ret = sm5714_init_rev_info(muic_data);
@@ -2459,8 +2463,8 @@ static int sm5714_muic_probe(struct platform_device *pdev)
 fail_init_irq:
 	sm5714_muic_free_irqs(muic_data);
 fail:
-	if (switch_device)
-		sysfs_remove_group(&switch_device->kobj, &sm5714_muic_group);
+	if (muic_data->pdata && muic_data->pdata->switch_device)
+		sysfs_remove_group(&muic_data->pdata->switch_device->kobj, &sm5714_muic_group);
 	mutex_destroy(&muic_data->muic_mutex);
 	mutex_destroy(&muic_data->afc_mutex);
 
@@ -2478,8 +2482,8 @@ static int sm5714_muic_remove(struct platform_device *pdev)
 {
 	struct sm5714_muic_data *muic_data = platform_get_drvdata(pdev);
 
-	if (switch_device)
-		sysfs_remove_group(&switch_device->kobj, &sm5714_muic_group);
+	if (muic_data->pdata && muic_data->pdata->switch_device)
+		sysfs_remove_group(&muic_data->pdata->switch_device->kobj, &sm5714_muic_group);
 
 	if (muic_data) {
 		pr_info("[%s:%s]\n", MUIC_DEV_NAME, __func__);
