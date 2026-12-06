@@ -52,3 +52,8 @@ config SECURE_CAMERA_USE
 	default n
 	help
 	  Use secure camera.
+
+config CAMERA_MMT_V12
+	bool "This camera is mmt_v12 project"
+	help
+	  This camera is mmt_v12 project.

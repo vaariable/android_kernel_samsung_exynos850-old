@@ -15,7 +15,9 @@
 
 #include "is-vender-specific.h"
 
-#if defined(CONFIG_CAMERA_AAS_V21S)
+#if defined(CONFIG_CAMERA_MMT_V12)
+#include "is-vender-rom-config_mmt_v12.h"
+#elif defined(CONFIG_CAMERA_AAS_V21S)
 #include "is-vender-rom-config_aas_v21s.h"
 #else
 

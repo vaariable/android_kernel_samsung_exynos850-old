@@ -1427,4 +1427,9 @@ config SND_SOC_SMA1303
 	  multi-band DRC, equalizer function. It would
 	  be set to yes if device with SMA1303 on it.
 
+config SND_SMARTPA_AW8896
+	tristate "Awinic AW8896 smartPA"
+	depends on I2C
+	help
+	  Say Y here to enable Awinic AW8896 smartPA support.
 endmenu
