@@ -2361,7 +2361,7 @@ static int sm5714_muic_probe(struct platform_device *pdev)
 		ret = muic_data->pdata->init_gpio_cb(muic_data->pdata, get_switch_sel());
 #else
 	if (muic_data->pdata->init_gpio_cb)
-		ret = muic_data->pdata->init_gpio_cb(muic_data->pdata, 0);
+		ret = muic_data->pdata->init_gpio_cb(muic_data->pdata, get_switch_sel());
 #endif
 	if (ret) {
 		pr_err("[%s:%s] failed to init gpio(%d)\n",

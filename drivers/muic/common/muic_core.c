@@ -275,9 +275,8 @@ int muic_init_gpio_cb(void *data, int switch_sel)
 	if (muic_if) {
 		MUIC_PDATA_FUNC_MULTI_PARAM(muic_if->set_gpio_usb_sel,
 			muic_pdata->drv_data, muic_pdata->uart_path, &ret);
-	} else {
-		MUIC_PDATA_FUNC(muic_pdata->set_gpio_usb_sel,
-			muic_pdata->usb_path, &ret);
+	} else if (muic_pdata->set_gpio_usb_sel) {
+		ret = muic_pdata->set_gpio_usb_sel(muic_pdata->usb_path);
 	}
 
 #if IS_ENABLED (CONFIG_ARCH_QCOM)
@@ -305,9 +304,8 @@ int muic_init_gpio_cb(void *data, int switch_sel)
 	if (muic_if) {
 		MUIC_PDATA_FUNC_MULTI_PARAM(muic_if->set_gpio_uart_sel,
 			muic_pdata->drv_data, muic_pdata->uart_path, &ret);
-	} else {
-		MUIC_PDATA_FUNC(muic_pdata->set_gpio_uart_sel,
-			muic_pdata->uart_path, &ret);
+	} else if (muic_pdata->set_gpio_uart_sel) {
+		ret = muic_pdata->set_gpio_uart_sel(muic_pdata->uart_path);
 	}
 
 	pr_info("%s: usb_path(%s), uart_path(%s)\n", __func__,
