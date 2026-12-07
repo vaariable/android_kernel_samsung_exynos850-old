@@ -163,6 +163,14 @@ config TZDEV_DEPLOY_TZAR
 	help
 	  Deploy startup.tzar when tzdev init.
 
+config TZDEV_CRED_PATH_HASH
+	bool "Use executable path SHA256 for TZDEV credentials"
+	depends on TZDEV
+	default n
+	help
+	  Calculate TZDEV credential hash from the executable file path
+	  instead of the ELF file contents (required by newer TEEGRIS).
+
 config TEEGRIS_VERSION
 	int "TEEGRIS(SecureOS) version"
 	default 2

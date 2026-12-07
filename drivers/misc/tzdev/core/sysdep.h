@@ -219,6 +219,9 @@ int sysdep_idr_alloc(struct idr *idr, void *mem);
 int sysdep_idr_alloc_in_range(struct idr *idr, void *mem,
 		unsigned long start, unsigned long end);
 
+#define sysdep_mm_down_read(mm)			down_read(&mm->mmap_lock)
+#define sysdep_mm_up_read(mm)			up_read(&mm->mmap_lock)
+
 long sysdep_get_user_pages(struct task_struct *task,
 		struct mm_struct *mm, unsigned long start, unsigned long nr_pages,
 		int write, int force, struct page **pages,

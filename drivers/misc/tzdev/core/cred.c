@@ -22,6 +22,7 @@
 
 #include "tzdev_internal.h"
 #include "core/cred.h"
+#include "core/log.h"
 #include "core/sysdep.h"
 
 struct cred_cache_entry {
@@ -40,6 +41,98 @@ static const uint8_t kernel_client_hash[CRED_HASH_SIZE] = {
 	0xfa, 0x94, 0x79, 0x6b, 0xc9, 0x37, 0x39, 0x7e
 };
 
+#if defined(CONFIG_TZDEV_CRED_PATH_HASH)
+static int tz_crypto_path_sha256(uint8_t hash[SHA256_DIGEST_SIZE], char *path, size_t len)
+{
+	struct crypto_shash *tfm;
+	int ret = 0;
+
+	tfm = crypto_alloc_shash("sha256", 0, 0);
+	if (IS_ERR(tfm)) {
+		ret = PTR_ERR(tfm);
+		return ret;
+	}
+
+	{
+		SHASH_DESC_ON_STACK(desc, tfm);
+
+		desc->tfm = tfm;
+		desc->flags = 0;
+
+		ret = crypto_shash_init(desc);
+		if (ret < 0)
+			goto out_free_tfm;
+
+		ret = crypto_shash_update(desc, path, len);
+		if (!ret)
+			crypto_shash_final(desc, hash);
+
+		shash_desc_zero(desc);
+	}
+
+out_free_tfm:
+	crypto_free_shash(tfm);
+
+	return ret;
+}
+
+static int tz_format_cred_user(struct tz_cred *cred)
+{
+	uint8_t hash[SHA256_DIGEST_SIZE];
+	char *buf;
+	char *path;
+	size_t len;
+	struct file *exe_file;
+	struct task_struct *task = current;
+	struct mm_struct *mm = task->mm;
+	int ret = 0;
+
+	buf = kmalloc(PATH_MAX, GFP_KERNEL);
+	if (!buf) {
+		log_error(tzdev, "Failed to allocate path buffer\n");
+		return -ENOMEM;
+	}
+
+	exe_file = get_mm_exe_file(current->mm);
+	if (!exe_file) {
+		log_error(tzdev, "mm has no associated executable file\n");
+		ret = -ENOENT;
+		goto out_free_buf;
+	}
+
+	sysdep_mm_down_read(mm);
+	path = d_path(&exe_file->f_path, buf, PATH_MAX);
+	sysdep_mm_up_read(mm);
+	fput(exe_file);
+
+	if (IS_ERR(path)) {
+		log_error(tzdev, "Failed to get path\n");
+		ret = PTR_ERR(path);
+		goto out_free_buf;
+	}
+
+	log_debug(tzdev, "Executable file path=%s", path);
+
+	len = strlen(path);
+
+	ret = tz_crypto_path_sha256(hash, path, len);
+	if (ret) {
+		log_error(tzdev, "Failed to calculate hash\n");
+		goto out_free_buf;
+	}
+
+	memcpy(&cred->hash, hash, SHA256_DIGEST_SIZE);
+
+	cred->pid = current->tgid;
+	cred->uid = __kuid_val(current_uid());
+	cred->gid = __kgid_val(current_gid());
+
+out_free_buf:
+	kfree(buf);
+
+	return ret;
+}
+#else
 static int tz_crypto_file_sha256(uint8_t *hash, struct file *file)
 {
 	loff_t i_size, offset = 0;
@@ -153,6 +246,8 @@ unlock:
 	return ret;
 }
 
+#endif
+
 static int tz_format_cred_kernel(struct tz_cred *cred)
 {
 	cred->pid = current->real_parent->pid;
@@ -173,6 +268,7 @@ int tz_format_cred(struct tz_cred *cred)
 	return current->mm ? tz_format_cred_user(cred) : tz_format_cred_kernel(cred);
 }
 
+#if !defined(CONFIG_TZDEV_CRED_PATH_HASH)
 static struct delayed_work tz_cred_gc_work;
 
 static void tz_cred_gc_callback(struct work_struct *work)
@@ -201,3 +297,4 @@ static int __init tz_cred_init_notifier(void)
 }
 
 module_init(tz_cred_init_notifier);
+#endif
