@@ -209,7 +209,11 @@
 						regulator-ramp-delay = <0x2ee0>;
 					};
 					l30_reg: LDO30 {
+						regulator-always-on;
 						regulator-initial-mode = <0x03>;
+						regulator-max-microvolt = <0x1b7740>;
+						regulator-min-microvolt = <0x1b7740>;
+						regulator-name = "VDD_SENSOR_1P8";
 						regulator-ramp-delay = <0x2ee0>;
 					};
 					l31_reg: LDO31 {
