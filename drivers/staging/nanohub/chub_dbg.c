@@ -22,6 +22,8 @@
 #endif
 #ifdef CONFIG_SENSORS_SSP
 #include "../../sensorhub/ssp_platform.h"
+#elif defined(CONFIG_SHUB)
+#include "../../shub/vendor/shub_helper.h"
 #endif
 
 #define NUM_OF_GPR (17)
@@ -174,6 +176,8 @@ void chub_dbg_dump_hw(struct contexthub_ipc_info *ipc, enum chub_err_type reason
 #endif
 #ifdef CONFIG_SENSORS_SSP
 	ssp_dump_write_file(&p_dbg_dump->sram[p_dbg_dump->sram_start], ipc_get_chub_mem_size(), reason);
+#elif defined(CONFIG_SHUB)
+	shub_dump_write_file(&p_dbg_dump->sram[p_dbg_dump->sram_start], ipc_get_chub_mem_size(), reason);
 #endif
 
 #ifdef SUPPORT_DUMP_ON_DRIVER

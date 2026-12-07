@@ -13,7 +13,7 @@ fwabs := $(addprefix $(srctree)/,$(filter-out /%,$(fwdir)))$(filter /%,$(fwdir))
 fw-external-$(CONFIG_SENSORS_SSP) += sensorhub/shub_nacho_bl.bin
 fw-external-$(CONFIG_SENSORS_SSP_A21S) += sensorhub/shub_nacho_a21s.bin
 fw-external-$(CONFIG_SENSORS_SSP_A21S) += sensorhub/a21s_bring_up.bin
-fw-external-$(CONFIG_M12_MODEL_OVERLAY) += sensorhub/shub_nacho_m12.bin
+fw-external-$(CONFIG_M12_MODEL_OVERLAY) += sensorhub/shub_nacho_bl.bin sensorhub/shub_nacho_m12.bin
 
 fw-external-$(CONFIG_TOUCHSCREEN_SYNAPTICS_TCM) += tsp_synaptics/td4150_a21s.bin
 

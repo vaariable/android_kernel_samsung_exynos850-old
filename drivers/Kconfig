@@ -230,6 +230,7 @@ source "drivers/switch/Kconfig"
 source "drivers/vision/Kconfig"
 
 source "drivers/sensorhub/Kconfig"
+source "drivers/shub/Kconfig"
 
 source "drivers/samsung/Kconfig"
 
