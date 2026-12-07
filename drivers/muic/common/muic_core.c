@@ -272,8 +272,13 @@ int muic_init_gpio_cb(void *data, int switch_sel)
 		usb_mode = "MODEM";
 	}
 
-	MUIC_PDATA_FUNC_MULTI_PARAM(muic_if->set_gpio_usb_sel,
-		muic_pdata->drv_data, muic_pdata->uart_path, &ret);
+	if (muic_if) {
+		MUIC_PDATA_FUNC_MULTI_PARAM(muic_if->set_gpio_usb_sel,
+			muic_pdata->drv_data, muic_pdata->uart_path, &ret);
+	} else {
+		MUIC_PDATA_FUNC(muic_pdata->set_gpio_usb_sel,
+			muic_pdata->usb_path, &ret);
+	}
 
 #if IS_ENABLED (CONFIG_ARCH_QCOM)
 	if (1) {
@@ -297,8 +302,13 @@ int muic_init_gpio_cb(void *data, int switch_sel)
 
 	muic_pdata->afc_disable = false;
 
-	MUIC_PDATA_FUNC_MULTI_PARAM(muic_if->set_gpio_uart_sel,
-		muic_pdata->drv_data, muic_pdata->uart_path, &ret);
+	if (muic_if) {
+		MUIC_PDATA_FUNC_MULTI_PARAM(muic_if->set_gpio_uart_sel,
+			muic_pdata->drv_data, muic_pdata->uart_path, &ret);
+	} else {
+		MUIC_PDATA_FUNC(muic_pdata->set_gpio_uart_sel,
+			muic_pdata->uart_path, &ret);
+	}
 
 	pr_info("%s: usb_path(%s), uart_path(%s)\n", __func__,
 			usb_mode, uart_mode);
